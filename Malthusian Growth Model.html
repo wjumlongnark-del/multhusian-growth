@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malthusian Growth Model</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1c2430;--mu:#5b6676;--bd:#d9dfe8;--ac:#2563eb;--ac2:#1d4ed8;--ok:#16a34a;--er:#dc2626;--th:#eef2f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--card:#1b212b;--tx:#e6eaf0;--mu:#9aa6b6;--bd:#2d3644;--th:#242c39}}
+:root[data-theme="dark"]{--bg:#12161d;--card:#1b212b;--tx:#e6eaf0;--mu:#9aa6b6;--bd:#2d3644;--th:#242c39}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Sarabun',system-ui,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.2em 0 .6em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin:14px 0}
+.mu{color:var(--mu);font-size:.92rem}
+textarea,input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{min-height:170px;font-family:ui-monospace,Menlo,monospace;font-size:.92rem}
+.g{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:720px){.g{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:6px 0 2px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 14px}
+button:hover{border-color:var(--ac)}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}button.p:hover{background:var(--ac2)}
+button.s{background:var(--ok);border-color:var(--ok);color:#fff}
+button.d{color:var(--er);border-color:var(--er)}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--bd);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--th)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.err{color:var(--er);font-weight:600;margin-top:8px}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}@media(max-width:520px){.cg{grid-template-columns:1fr}}
+.ch{border:1px solid var(--bd);border-radius:10px;padding:10px}
+.cv{background:#fff;border-radius:6px;padding:4px;height:320px}
+.hide{display:none}
+.eq{font-family:ui-monospace,Menlo,monospace;background:var(--th);padding:2px 8px;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+ <div><h1 data-i="title"></h1><div class="mu" data-i="sub"></div></div>
+ <div class="row"><button id="bLang">EN</button></div>
+</header>
+
+<div class="card">
+ <h2 data-i="inp"></h2>
+ <div class="g">
+  <div>
+   <label data-i="dl"></label>
+   <textarea id="data" spellcheck="false" data-p="ph"></textarea>
+   <div class="mu" data-i="hint"></div>
+  </div>
+  <div>
+   <label data-i="unit"></label><input id="unit" value="" data-p="unitph">
+   <label data-i="fc"></label><input id="fc" type="number" min="0" max="50" value="5">
+   <div class="mu" style="margin-top:8px" data-i="model"></div>
+   <div class="eq">P(t) = P₀ · e^(rt)</div>
+  </div>
+ </div>
+ <div class="row">
+  <button class="p" id="bRun" data-i="run"></button>
+  <button id="bSample" data-i="sample"></button>
+  <button class="d" id="bReset" data-i="reset"></button>
+ </div>
+ <div class="err" id="err"></div>
+</div>
+
+<div id="res" class="hide">
+ <div class="row">
+  <button id="tT" class="on" data-i="tabT"></button>
+  <button id="tC" data-i="tabC"></button>
+ </div>
+
+ <div id="pT">
+  <div class="card">
+   <div class="row" style="justify-content:space-between;margin:0 0 8px"><h2 style="margin:0" data-i="stat"></h2><button class="s" id="bXls" data-i="xls"></button></div>
+   <div class="tw" id="stats"></div>
+  </div>
+  <div class="card"><h2 data-i="dt"></h2><div class="tw" id="dtab"></div></div>
+  <div class="card"><h2 data-i="ft"></h2><div class="tw" id="ftab"></div></div>
+ </div>
+
+ <div id="pC" class="hide"><div class="cg" id="charts"></div></div>
+</div>
+<div class="mu" style="text-align:center;margin:20px 0" data-i="foot"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const L={th:{
+title:'แบบจำลองการเติบโตแบบมัลธัส (Malthusian Growth)',sub:'วิเคราะห์ข้อมูลประชากรด้วยสมการ P(t) = P₀·e^(rt) โดยการถดถอยเชิงเส้นของ ln P',
+inp:'ข้อมูลนำเข้า',dl:'ข้อมูล (เวลา, ประชากร) บรรทัดละ 1 คู่',hint:'คั่นด้วยจุลภาค ช่องว่าง หรือแท็บ หากใส่เลขบรรทัดละ 1 ค่า จะถือว่าเวลา = 0, 1, 2, … ตามลำดับ',
+ph:'0, 1000\n1, 1052\n2, 1105',unit:'หน่วยเวลา (ไม่บังคับ)',unitph:'เช่น ปี, ชั่วโมง',fc:'จำนวนช่วงเวลาที่พยากรณ์ล่วงหน้า',model:'สมการที่ใช้',
+run:'ประมวลผลข้อมูล',sample:'ทดลองข้อมูลตัวอย่าง',reset:'รีเซ็ตหน้า',tabT:'📋 ตารางสถิติ',tabC:'📊 กราฟ',
+stat:'ตารางค่าสถิติ',xls:'ดาวน์โหลด Excel',dt:'ข้อมูลสังเกตเทียบกับค่าจากแบบจำลอง',ft:'ผลพยากรณ์',
+foot:'หมายเหตุ: ช่วงความเชื่อมั่นใช้ค่า t เชิงประมาณ ผลลัพธ์เหมาะสำหรับการเรียนรู้และการสำรวจเบื้องต้น',
+e1:'ข้อมูลต้องมีอย่างน้อย 3 คู่',e2:'บรรทัดที่ {n} อ่านไม่ได้: ',e3:'ประชากรต้องมากกว่า 0 ทุกค่า (บรรทัดที่ {n})',e4:'ค่าเวลาต้องไม่เหมือนกันทั้งหมด',
+sName:'ค่าสถิติ',sVal:'ค่า',sDesc:'คำอธิบาย',cV:'ค่า',
+t:'เวลา (t)',P:'ประชากรสังเกต P',lnP:'ln P',fit:'ค่าจากแบบจำลอง',res:'ส่วนต่าง (P − P̂)',pe:'% คลาดเคลื่อน',pred:'ประชากรพยากรณ์',
+lab:'แสดงตัวเลข',png:'ดาวน์โหลด PNG',sheet:['สรุปสถิติ','ข้อมูล','พยากรณ์'],
+c:['ข้อมูลจริง เทียบกับแบบจำลอง และการพยากรณ์','ln P เทียบกับเวลา (เส้นถดถอย)','ส่วนต่างของแบบจำลอง (ค่าจริง − ค่าแบบจำลอง)','อัตราการเติบโตต่อช่วง เทียบกับ r ของแบบจำลอง','ค่าจากแบบจำลอง เทียบกับค่าจริง','แท่งเปรียบเทียบ: ค่าจริง กับ ค่าแบบจำลอง','สัดส่วนส่วนต่างสัมบูรณ์ของแต่ละจุด'],
+obs:'ข้อมูลจริง',mod:'แบบจำลอง',fcs:'พยากรณ์',reg:'เส้นถดถอย',ir:'อัตราต่อช่วง',rm:'r แบบจำลอง',pp:'ประชากร',lnl:'ln(ประชากร)',
+s:[['n','จำนวนข้อมูล (n)','จำนวนคู่ข้อมูลที่ใช้วิเคราะห์ ยิ่งมากยิ่งน่าเชื่อถือ'],
+['tm','ค่าเฉลี่ยของเวลา','ค่าเฉลี่ยของ t'],['Pm','ค่าเฉลี่ยประชากร','ค่าเฉลี่ยของ P ที่สังเกตได้'],['Pmin','ประชากรต่ำสุด','ค่า P ที่น้อยที่สุดในข้อมูล'],['Pmax','ประชากรสูงสุด','ค่า P ที่มากที่สุดในข้อมูล'],
+['r','อัตราการเติบโต r','ความชันของเส้น ln P เทียบ t คือสัดส่วนการเติบโตต่อหน่วยเวลา r > 0 โตขึ้น, r < 0 ลดลง'],
+['P0','ประชากรเริ่มต้นที่ประมาณได้ P₀','ค่า e^a เมื่อ t = 0 ตามแบบจำลอง (อาจต่างจากข้อมูลจริงจุดแรก)'],
+['a','จุดตัดแกน a = ln P₀','ค่าคงที่ของเส้นถดถอย ln P = a + r·t'],
+['seR','ค่าคลาดเคลื่อนมาตรฐานของ r','ความไม่แน่นอนของ r ยิ่งน้อยยิ่งแม่นยำ'],['seA','ค่าคลาดเคลื่อนมาตรฐานของ a','ความไม่แน่นอนของจุดตัดแกน'],
+['ts','ค่าสถิติ t ของ r','r ÷ SE(r) ค่าสัมบูรณ์มากแปลว่า r ต่างจาก 0 อย่างมีนัยสำคัญ'],
+['ciL','ช่วงความเชื่อมั่น 95% ของ r (ล่าง)','ขอบล่างของช่วงที่ r จริงน่าจะอยู่'],['ciU','ช่วงความเชื่อมั่น 95% ของ r (บน)','ขอบบนของช่วงที่ r จริงน่าจะอยู่'],
+['r2','R² (บนสเกล ln)','สัดส่วนความแปรปรวนของ ln P ที่แบบจำลองอธิบายได้ ใกล้ 1 = พอดีมาก'],['ar2','Adjusted R²','R² ที่ปรับตามจำนวนข้อมูล'],['r2o','R² (บนสเกลประชากรเดิม)','ความพอดีเมื่อเทียบกับค่า P จริง'],
+['se','ส่วนเบี่ยงเบนมาตรฐานของส่วนต่าง (ln)','ขนาดความคลาดเคลื่อนทั่วไปบนสเกล ln'],['rmse','RMSE','รากที่สองของค่าคลาดเคลื่อนกำลังสองเฉลี่ย หน่วยเดียวกับประชากร'],['mae','MAE','ค่าคลาดเคลื่อนสัมบูรณ์เฉลี่ย'],['mape','MAPE (%)','ค่าคลาดเคลื่อนสัมบูรณ์เฉลี่ยเป็นเปอร์เซ็นต์'],
+['dw','Durbin–Watson','ใกล้ 2 = ส่วนต่างไม่สัมพันธ์กัน; ต่ำมาก = มีรูปแบบเหลืออยู่ แบบจำลองอาจไม่เหมาะ'],
+['dbl','เวลาที่ประชากรเพิ่มเป็น 2 เท่า','ln 2 ÷ r (ถ้า r < 0 คือครึ่งชีวิต) '],['gp','อัตราเติบโตต่อหน่วยเวลา (%)','(e^r − 1) × 100 อัตราทบต้นต่อหน่วยเวลา'],['ro','อัตราเฉลี่ยจากจุดแรกถึงจุดสุดท้าย','ln(Pₙ/P₁) ÷ (tₙ − t₁) ใช้เทียบกับ r ที่ถดถอยได้']]},
+en:{
+title:'Malthusian Growth Model',sub:'Analyze population data with P(t) = P₀·e^(rt) using linear regression of ln P',
+inp:'Input data',dl:'Data (time, population) one pair per line',hint:'Separate with comma, space or tab. A single value per line means time = 0, 1, 2, … in order.',
+ph:'0, 1000\n1, 1052\n2, 1105',unit:'Time unit (optional)',unitph:'e.g. year, hour',fc:'Forecast periods ahead',model:'Equation used',
+run:'Process data',sample:'Try sample data',reset:'Reset page',tabT:'📋 Statistics table',tabC:'📊 Charts',
+stat:'Statistics table',xls:'Download Excel',dt:'Observed vs. model values',ft:'Forecast',
+foot:'Note: confidence intervals use an approximate t critical value. Intended for learning and quick exploration.',
+e1:'At least 3 data pairs are required.',e2:'Cannot read line {n}: ',e3:'Population must be greater than 0 (line {n}).',e4:'Time values must not all be identical.',
+sName:'Statistic',sVal:'Value',sDesc:'Explanation',
+t:'Time (t)',P:'Observed P',lnP:'ln P',fit:'Model value',res:'Residual (P − P̂)',pe:'% error',pred:'Predicted population',
+lab:'Show values',png:'Download PNG',sheet:['Summary','Data','Forecast'],
+c:['Observed data, model and forecast','ln P vs. time (regression line)','Model residuals (observed − model)','Per-period growth rate vs. model r','Model vs. observed values','Grouped bars: observed vs. model','Share of absolute residual per point'],
+obs:'Observed',mod:'Model',fcs:'Forecast',reg:'Regression line',ir:'Per-period rate',rm:'Model r',pp:'Population',lnl:'ln(Population)',
+s:[['n','Sample size (n)','Number of data pairs analyzed. More data means more reliable estimates.'],
+['tm','Mean of time','Average of t'],['Pm','Mean population','Average of observed P'],['Pmin','Minimum population','Smallest observed P'],['Pmax','Maximum population','Largest observed P'],
+['r','Growth rate r','Slope of ln P vs. t: proportional growth per time unit. r > 0 growth, r < 0 decline.'],
+['P0','Estimated initial population P₀','e^a: the model value at t = 0 (may differ from the first observation).'],
+['a','Intercept a = ln P₀','Constant of the regression line ln P = a + r·t'],
+['seR','Standard error of r','Uncertainty of r; smaller is more precise.'],['seA','Standard error of a','Uncertainty of the intercept.'],
+['ts','t-statistic of r','r ÷ SE(r). A large absolute value means r differs significantly from 0.'],
+['ciL','95% CI of r (lower)','Lower bound where the true r likely lies.'],['ciU','95% CI of r (upper)','Upper bound where the true r likely lies.'],
+['r2','R² (ln scale)','Share of ln P variance explained by the model. Near 1 = excellent fit.'],['ar2','Adjusted R²','R² adjusted for sample size.'],['r2o','R² (original scale)','Fit measured against raw P values.'],
+['se','Residual std. deviation (ln)','Typical error size on the ln scale.'],['rmse','RMSE','Root mean squared error, in population units.'],['mae','MAE','Mean absolute error.'],['mape','MAPE (%)','Mean absolute percentage error.'],
+['dw','Durbin–Watson','Near 2 = uncorrelated residuals; very low = leftover pattern, model may not fit.'],
+['dbl','Doubling time','ln 2 ÷ r (half-life if r < 0).'],['gp','Growth per time unit (%)','(e^r − 1) × 100, compounded rate per time unit.'],['ro','Average rate, first to last point','ln(Pₙ/P₁) ÷ (tₙ − t₁); compare with the regression r.']]}};
+let lang='th',R=null,charts=[],show={};
+const $=id=>document.getElementById(id),T=k=>L[lang][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function f(x,d=4){if(!isFinite(x))return '–';const a=Math.abs(x);if(a!==0&&(a>=1e9||a<1e-4))return x.toExponential(3);return Number(x.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d})}
+function tcrit(df){const t=[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.16,2.145,2.131,2.12,2.11,2.101,2.093,2.086];return df<=20?t[df]:df<=25?2.06:df<=30?2.042:df<=60?2:1.96}
+const SAMPLE='0, 1000\n1, 1052\n2, 1098\n3, 1161\n4, 1219\n5, 1271\n6, 1352\n7, 1413\n8, 1490\n9, 1561\n10, 1649';
+
+function setLang(){document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=T(e.dataset.i));
+ document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T(e.dataset.p));
+ $('bLang').textContent=lang==='th'?'EN':'ไทย';
+ if(R){renderTables();if(!$('pC').classList.contains('hide'))buildCharts()}}
+
+function parse(){const lines=$('data').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean),pts=[];
+ for(let i=0;i<lines.length;i++){const tk=lines[i].split(/[\s,;]+/).filter(Boolean).map(Number);
+  if(tk.some(isNaN)||tk.length<1||tk.length>2)throw T('e2').replace('{n}',i+1)+lines[i];
+  const p=tk.length===1?[pts.length,tk[0]]:tk;
+  if(!(p[1]>0))throw T('e3').replace('{n}',i+1);pts.push(p)}
+ if(pts.length<3)throw T('e1');return pts}
+
+function analyze(){const pts=parse(),n=pts.length,t=pts.map(p=>p[0]),P=pts.map(p=>p[1]),y=P.map(Math.log);
+ const tm=t.reduce((a,b)=>a+b)/n,ym=y.reduce((a,b)=>a+b)/n;
+ let Sxx=0,Sxy=0;for(let i=0;i<n;i++){Sxx+=(t[i]-tm)**2;Sxy+=(t[i]-tm)*(y[i]-ym)}
+ if(Sxx===0)throw T('e4');
+ const r=Sxy/Sxx,a=ym-r*tm,yh=t.map(x=>a+r*x),Ph=yh.map(Math.exp),e=y.map((v,i)=>v-yh[i]);
+ const sse=e.reduce((s,v)=>s+v*v,0),sst=y.reduce((s,v)=>s+(v-ym)**2,0),r2=sst?1-sse/sst:1;
+ const s2=sse/(n-2),seR=Math.sqrt(s2/Sxx),seA=Math.sqrt(s2*(1/n+tm*tm/Sxx)),tc=tcrit(n-2);
+ const Pm=P.reduce((a,b)=>a+b)/n,res=P.map((v,i)=>v-Ph[i]),sseO=res.reduce((s,v)=>s+v*v,0),sstO=P.reduce((s,v)=>s+(v-Pm)**2,0);
+ let dn=0;for(let i=1;i<n;i++)dn+=(e[i]-e[i-1])**2;
+ const pe=P.map((v,i)=>res[i]/v*100);
+ const S={n,tm,Pm,Pmin:Math.min(...P),Pmax:Math.max(...P),r,P0:Math.exp(a),a,seR,seA,ts:seR?r/seR:Infinity,ciL:r-tc*seR,ciU:r+tc*seR,r2,ar2:1-(1-r2)*(n-1)/(n-2),
+  r2o:sstO?1-sseO/sstO:1,se:Math.sqrt(s2),rmse:Math.sqrt(sseO/n),mae:res.reduce((s,v)=>s+Math.abs(v),0)/n,mape:pe.reduce((s,v)=>s+Math.abs(v),0)/n,
+  dw:sse?dn/sse:NaN,dbl:r?Math.log(2)/Math.abs(r):Infinity,gp:(Math.exp(r)-1)*100,ro:(y[n-1]-y[0])/(t[n-1]-t[0])};
+ const k=Math.max(0,Math.min(50,parseInt($('fc').value)||0)),dt=(t[n-1]-t[0])/(n-1),ft=[];
+ for(let i=1;i<=k;i++){const x=t[n-1]+i*dt;ft.push([x,Math.exp(a+r*x)])}
+ R={t,P,y,Ph,yh,res,pe,S,ft,unit:$('unit').value.trim()};}
+
+function renderTables(){const u=R.unit?' ('+esc(R.unit)+')':'';
+ const rows=L[lang].s.map(([k,nm,ds])=>`<tr><td><b>${nm}</b></td><td class="n">${f(R.S[k])}</td><td>${ds}</td></tr>`).join('');
+ $('stats').innerHTML=`<table><tr><th>${T('sName')}</th><th>${T('sVal')}</th><th>${T('sDesc')}</th></tr>${rows}</table>`;
+ let h=`<table><tr><th>${T('t')}${u}</th><th>${T('P')}</th><th>${T('lnP')}</th><th>${T('fit')}</th><th>${T('res')}</th><th>${T('pe')}</th></tr>`;
+ R.t.forEach((x,i)=>h+=`<tr><td class="n">${f(x)}</td><td class="n">${f(R.P[i])}</td><td class="n">${f(R.y[i])}</td><td class="n">${f(R.Ph[i])}</td><td class="n">${f(R.res[i])}</td><td class="n">${f(R.pe[i],2)}</td></tr>`);
+ $('dtab').innerHTML=h+'</table>';
+ h=`<table><tr><th>${T('t')}${u}</th><th>${T('pred')}</th><th>${T('lnP')}</th></tr>`;
+ R.ft.forEach(p=>h+=`<tr><td class="n">${f(p[0])}</td><td class="n">${f(p[1])}</td><td class="n">${f(Math.log(p[1]))}</td></tr>`);
+ $('ftab').innerHTML=R.ft.length?h+'</table>':'<span class="mu">–</span>'}
+
+function buildCharts(){charts.forEach(c=>c.destroy());charts=[];const box=$('charts');box.innerHTML='';
+ const C={b:'#2563eb',o:'#ea580c',g:'#16a34a',x:'#6b7280'},xl=T('t')+(R.unit?' ('+R.unit+')':'');
+ const tt=R.t,n=tt.length;
+ const allT=[...tt,...R.ft.map(p=>p[0])],mod=allT.map(x=>({x,y:Math.exp(R.S.a+R.S.r*x)}));
+ const pts=(a,b)=>a.map((x,i)=>({x,y:b[i]}));
+ const ir=[],il=[];for(let i=1;i<n;i++){ir.push(Math.log(R.P[i]/R.P[i-1])/(tt[i]-tt[i-1]));il.push(f(tt[i-1],2)+'→'+f(tt[i],2))}
+ const lo=Math.min(...R.P,...R.Ph),hi=Math.max(...R.P,...R.Ph),ab=R.res.map(Math.abs);
+ const ax=(x,y)=>({x:{title:{display:true,text:x}},y:{title:{display:true,text:y}}});
+ const defs=[
+ {type:'scatter',data:{datasets:[{label:T('obs'),data:pts(tt,R.P),backgroundColor:C.b,pointRadius:5},{label:T('mod'),data:mod,type:'line',borderColor:C.o,pointRadius:0,borderWidth:2,tension:.2},{label:T('fcs'),data:R.ft.map(p=>({x:p[0],y:p[1]})),backgroundColor:C.g,pointStyle:'triangle',pointRadius:6}]},sc:ax(xl,T('pp')),lf:v=>f(v.y,1)},
+ {type:'scatter',data:{datasets:[{label:T('lnP'),data:pts(tt,R.y),backgroundColor:C.b,pointRadius:5},{label:T('reg'),data:pts(tt,R.yh),type:'line',borderColor:C.o,pointRadius:0,borderWidth:2}]},sc:ax(xl,T('lnl')),lf:v=>f(v.y,3)},
+ {type:'bar',data:{labels:tt.map(x=>f(x,2)),datasets:[{label:T('res'),data:R.res,backgroundColor:R.res.map(v=>v>=0?C.g:C.o)}]},sc:ax(xl,T('res')),lf:v=>f(v,2)},
+ {type:'bar',data:{labels:il,datasets:[{label:T('ir'),data:ir,backgroundColor:C.b},{label:T('rm'),data:il.map(()=>R.S.r),type:'line',borderColor:C.o,pointRadius:0,borderWidth:2,datalabels:{display:false}}]},sc:ax(xl,'r'),lf:v=>f(v,4)},
+ {type:'scatter',data:{datasets:[{label:T('obs'),data:pts(R.Ph,R.P),backgroundColor:C.b,pointRadius:5},{label:'y = x',data:[{x:lo,y:lo},{x:hi,y:hi}],type:'line',borderColor:C.x,borderDash:[6,4],pointRadius:0}]},sc:ax(T('fit'),T('P')),lf:v=>f(v.y,1)},
+ {type:'bar',data:{labels:tt.map(x=>f(x,2)),datasets:[{label:T('obs'),data:R.P,backgroundColor:C.b},{label:T('mod'),data:R.Ph,backgroundColor:C.o}]},sc:ax(xl,T('pp')),lf:v=>f(v,1)},
+ {type:'doughnut',data:{labels:tt.map(x=>f(x,2)),datasets:[{data:ab,backgroundColor:tt.map((_,i)=>`hsl(${i*360/n},65%,55%)`)}]},sc:null,lf:(v,c)=>{const s=ab.reduce((a,b)=>a+b,0);return s?f(v/s*100,1)+'%':''}}];
+ defs.forEach((d,i)=>{const div=document.createElement('div');div.className='ch';
+  div.innerHTML=`<h2>${i+1}. ${T('c')[i]}</h2><div class="row" style="margin:0 0 8px"><button data-k="lab">${T('lab')}</button><button data-k="png">${T('png')}</button></div><div class="cv"><canvas></canvas></div>`;
+  box.appendChild(div);const cv=div.querySelector('canvas');show[i]=show[i]||false;
+  const ch=new Chart(cv,{type:d.type,data:d.data,plugins:[{id:'bg',afterDraw(c){const x=c.ctx;x.save();x.globalCompositeOperation='destination-over';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.restore()}}],
+   options:{responsive:true,maintainAspectRatio:false,animation:false,scales:d.sc||undefined,
+    plugins:{legend:{display:d.type!=='doughnut'||true,position:'bottom'},datalabels:{display:()=>show[i],formatter:d.lf,color:'#111',anchor:d.type==='doughnut'?'center':'end',align:d.type==='bar'?'end':'top',font:{size:10},clamp:true}}}});
+  ch.options.plugins.datalabels.display=()=>show[i];charts.push(ch);
+  const bl=div.querySelector('[data-k=lab]');bl.classList.toggle('on',show[i]);
+  bl.onclick=()=>{show[i]=!show[i];bl.classList.toggle('on',show[i]);ch.update()};
+  div.querySelector('[data-k=png]').onclick=()=>savePng(cv,'malthusian-chart-'+(i+1)+'.png')});}
+
+async function dl(name,data){const d=await claude.use('downloads');if(!d){alert(lang==='th'?'สภาพแวดล้อมนี้ไม่รองรับการดาวน์โหลด':'Downloads are not available here.');return}
+ try{await d.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')alert((e&&e.message)||e)}}
+function savePng(cv,name){const b=atob(cv.toDataURL('image/png').split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);dl(name,u)}
+function saveXls(){const D=L[lang],wb=XLSX.utils.book_new(),S=[[T('sName'),T('sVal'),T('sDesc')],...D.s.map(([k,nm,ds])=>[nm,R.S[k],ds])];
+ const d=[[T('t'),T('P'),T('lnP'),T('fit'),T('res'),T('pe')],...R.t.map((x,i)=>[x,R.P[i],R.y[i],R.Ph[i],R.res[i],R.pe[i]])];
+ const fc=[[T('t'),T('pred'),T('lnP')],...R.ft.map(p=>[p[0],p[1],Math.log(p[1])])];
+ [S,d,fc].forEach((a,i)=>{const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:i?16:38},{wch:16},{wch:i?16:70},{wch:16},{wch:16},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,D.sheet[i])});
+ dl('malthusian-statistics.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+
+function tab(c){$('pT').classList.toggle('hide',c);$('pC').classList.toggle('hide',!c);$('tT').classList.toggle('on',!c);$('tC').classList.toggle('on',c);if(c)buildCharts()}
+$('bRun').onclick=()=>{$('err').textContent='';try{analyze()}catch(e){$('err').textContent=e;return}
+ $('res').classList.remove('hide');renderTables();tab(false);$('res').scrollIntoView({behavior:'smooth'})};
+$('bSample').onclick=()=>{$('data').value=SAMPLE;$('unit').value=lang==='th'?'ปี':'year';$('fc').value=5;$('err').textContent=''};
+$('bReset').onclick=()=>{$('data').value='';$('unit').value='';$('fc').value=5;$('err').textContent='';R=null;show={};charts.forEach(c=>c.destroy());charts=[];$('charts').innerHTML='';$('res').classList.add('hide');window.scrollTo(0,0)};
+$('bXls').onclick=saveXls;$('tT').onclick=()=>tab(false);$('tC').onclick=()=>tab(true);
+$('bLang').onclick=()=>{lang=lang==='th'?'en':'th';setLang()};
+Chart.register(ChartDataLabels);Chart.defaults.color='#222';Chart.defaults.font.family="'Sarabun',system-ui,sans-serif";
+setLang();
+</script>
+</body>
+</html>
